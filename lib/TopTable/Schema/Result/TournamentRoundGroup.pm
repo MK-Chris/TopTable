@@ -285,8 +285,8 @@ __PACKAGE__->has_many(
 );
 
 
-# Created by DBIx::Class::Schema::Loader v0.07051 @ 2024-11-24 00:42:40
-# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:f3Y7X3BX6baj2K8BGo54Tg
+# Created by DBIx::Class::Schema::Loader v0.07053 @ 2026-11-28 00:42:56
+# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:UAlEjeNaXz+wGWyplcmkjg
 
 use HTML::Entities;
 
