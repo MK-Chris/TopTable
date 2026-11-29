@@ -25,8 +25,7 @@ sub get_online_users {
   return $class->search($where, {
     prefetch  => [{
       user => "person",
-    },
-    qw( user_agent )],
+    }],
     order_by  => {-desc => qw( last_active )},
   });
 }

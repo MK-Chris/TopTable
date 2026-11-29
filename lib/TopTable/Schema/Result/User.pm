@@ -682,21 +682,6 @@ __PACKAGE__->has_many(
   { cascade_copy => 0, cascade_delete => 0 },
 );
 
-=head2 user_ip_addresses_browsers
-
-Type: has_many
-
-Related object: L<TopTable::Schema::Result::UserIpAddressesBrowser>
-
-=cut
-
-__PACKAGE__->has_many(
-  "user_ip_addresses_browsers",
-  "TopTable::Schema::Result::UserIpAddressesBrowser",
-  { "foreign.user_id" => "self.id" },
-  { cascade_copy => 0, cascade_delete => 0 },
-);
-
 =head2 user_roles
 
 Type: has_many
@@ -738,8 +723,8 @@ Composing rels: L</user_roles> -> role
 __PACKAGE__->many_to_many("roles", "user_roles", "role");
 
 
-# Created by DBIx::Class::Schema::Loader v0.07051 @ 2024-08-15 20:43:22
-# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:ZJpN8SPoLV5LkuWB6xfHOA
+# Created by DBIx::Class::Schema::Loader v0.07053 @ 2026-11-28 00:20:37
+# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:vWfEtxnQf9Wzxe9dUMGh6A
 
 use DateTime;
 use DateTime::TimeZone;

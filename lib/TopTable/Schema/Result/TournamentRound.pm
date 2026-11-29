@@ -437,8 +437,8 @@ __PACKAGE__->belongs_to(
 );
 
 
-# Created by DBIx::Class::Schema::Loader v0.07051 @ 2025-01-16 08:32:20
-# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:1+XYGQxbhVSU0jun7KYaeA
+# Created by DBIx::Class::Schema::Loader v0.07053 @ 2026-11-28 00:42:56
+# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:sLrKz1nfd0kATPYzN/7mQw
 
 use HTML::Entities;
 use List::MoreUtils qw( duplicates );

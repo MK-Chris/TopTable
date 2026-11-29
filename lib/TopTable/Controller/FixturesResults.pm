@@ -1387,12 +1387,12 @@ Matches "/fixtures-results/seasons/*/weeks/*/*/*" (end of chain).
 
 sub download_week_specific_season :Chained("view_week_specific_season") :PathPart("") :Args(1) {
   my ( $self, $c, $download_type ) = @_;
-  my $week_date = $c->stash->{week_date};
+  my $week_start_date = $c->stash->{week_start_date};
   my $season = $c->stash->{season};
   
   $c->stash({
     download_type => $download_type,
-    calendar_download_uri => $c->forward("generate_calendar_download_uri", ["/fixtures-results/download_week_specific_season", [$season->url_key, $week_date->year, sprintf("%02d", $week_date->month), sprintf("%02d", $week_date->day), $download_type]]),
+    calendar_download_uri => $c->forward("generate_calendar_download_uri", ["/fixtures-results/download_week_specific_season", [$season->url_key, $week_start_date->year, sprintf("%02d", $week_start_date->month), sprintf("%02d", $week_start_date->day), $download_type]]),
   });
   
   $c->detach("download_week");

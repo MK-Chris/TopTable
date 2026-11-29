@@ -79,9 +79,7 @@ __PACKAGE__->table("sessions");
 
 =head2 user_agent
 
-  data_type: 'integer'
-  extra: {unsigned => 1}
-  is_foreign_key: 1
+  data_type: 'text'
   is_nullable: 1
 
 =head2 secure
@@ -170,12 +168,7 @@ __PACKAGE__->add_columns(
   "client_hostname",
   { data_type => "text", is_nullable => 1 },
   "user_agent",
-  {
-    data_type => "integer",
-    extra => { unsigned => 1 },
-    is_foreign_key => 1,
-    is_nullable => 1,
-  },
+  { data_type => "text", is_nullable => 1 },
   "secure",
   { data_type => "tinyint", extra => { unsigned => 1 }, is_nullable => 1 },
   "locale",
@@ -247,29 +240,9 @@ __PACKAGE__->belongs_to(
   },
 );
 
-=head2 user_agent
 
-Type: belongs_to
-
-Related object: L<TopTable::Schema::Result::UserAgent>
-
-=cut
-
-__PACKAGE__->belongs_to(
-  "user_agent",
-  "TopTable::Schema::Result::UserAgent",
-  { id => "user_agent" },
-  {
-    is_deferrable => 1,
-    join_type     => "LEFT",
-    on_delete     => "RESTRICT",
-    on_update     => "RESTRICT",
-  },
-);
-
-
-# Created by DBIx::Class::Schema::Loader v0.07049 @ 2021-11-11 23:19:45
-# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:fR7+jJF2tZFeGjO1UUdZPQ
+# Created by DBIx::Class::Schema::Loader v0.07053 @ 2026-11-27 12:54:35
+# DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:8zZrfWPCIzozMgK7pSBzsQ
 
 use HTTP::BrowserDetect;
 

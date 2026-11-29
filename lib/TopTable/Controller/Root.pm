@@ -40,6 +40,20 @@ sub auto :Private {
   
   # Store the URI for logging
   Log::Log4perl::MDC->put("uri", $c->req->method . " " . $c->req->uri);
+  Log::Log4perl::MDC->put("ip", $c->req->address);
+  
+  if ( defined( $c->user ) ) {
+    Log::Log4perl::MDC->put("user", $c->user->username);
+  } else {
+    Log::Log4perl::MDC->put("user", "(Guest)");
+  }
+  
+  my $user_agent = $c->req->browser_detect;
+  my $os = $user_agent->os_string;
+  my $browser = sprintf("%s %s", $user_agent->browser_string, $user_agent->browser_version);
+  
+  Log::Log4perl::MDC->put("os", $os);
+  Log::Log4perl::MDC->put("browser", $browser);
   
   # Stash the correct timezone
   # Only do timezone stuff if we're not processing a js file
@@ -79,7 +93,7 @@ sub begin :Private {
     $c->session;
     
     # Update user IP / browser combination; we do this here so we can stash and use the user agent later on if needed
-    my $user_agent = $c->model("DB::UserAgent")->update_user_agents($c->req->browser_detect->user_agent, $c->user, $c->req->address);
+    my $user_agent = $c->req->browser_detect->user_agent;
     
     # Stash the user agent object for later on as well as the report list
     $c->stash({
@@ -101,14 +115,6 @@ sub begin :Private {
       breadcrumbs => \@breadcrumbs,
       current_season => $c->model("DB::Season")->get_current,
     });
-  }
-  
-  Log::Log4perl::MDC->put("ip", $c->req->address);
-  
-  if ( defined( $c->user ) ) {
-    Log::Log4perl::MDC->put("user", $c->user->username);
-  } else {
-    Log::Log4perl::MDC->put("user", "(Guest)");
   }
   
   # Housekeeping - unpin news articles where the pin expiry has passed, delete expired password reset / activation keys and cleanup invalid logins, delete expired bans
@@ -590,7 +596,7 @@ sub end :ActionClass("RenderView") {
       # Set last active date to UTC
       $session_data->{user} = $user;
       $session_data->{ip_address} = $c->req->address;
-      $session_data->{user_agent} = $c->stash->{user_agent}->id;
+      $session_data->{user_agent} = $c->stash->{user_agent};
       $session_data->{locale} = $c->locale;
       $session_data->{path} = $c->req->path;
       $session_data->{view_online_display} = $c->stash->{view_online_display};
