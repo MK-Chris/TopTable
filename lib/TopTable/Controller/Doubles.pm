@@ -419,7 +419,6 @@ sub head_to_head :Chained("base") :PathPart("head-to-head") :Args(0) {
     }
   }
   
-  my $person;
   my @errors = ();
   
   if ( scalar(@opponents) == 2 ) {
@@ -626,9 +625,9 @@ sub head_to_head :Chained("base") :PathPart("head-to-head") :Args(0) {
     if ( scalar(@errors) ) {
       my $mid = {mid => $c->set_status_msg({error => \@errors})};
       my $redirect_uri = defined($season)
-        ? $c->uri_for_action("/people/view_specific_season", [$person->url_key, $season->url_key], $mid, \"head-to-head")
-        : $c->uri_for_action("/people/view_current_season", [$person->url_key], $mid, \"head-to-head");
-      
+        ? $c->uri_for_action("/doubles/view_specific_season", [$person1->url_key, $person2->url_key, $season->url_key], $mid, \"head-to-head")
+        : $c->uri_for_action("/doubles/view_current_season", [$person1->url_key, $person2->url_key], $mid, \"head-to-head");
+
       $c->res->redirect($redirect_uri);
       $c->detach;
       return;
@@ -636,8 +635,8 @@ sub head_to_head :Chained("base") :PathPart("head-to-head") :Args(0) {
     
     my $query_data = {opponent => sprintf("%s,%s", $opponents[0]->url_key, $opponents[1]->url_key)};
     my $redirect_uri = defined($season)
-      ? $c->uri_for_action("/people/view_specific_season", [$person->url_key, $season->url_key], $query_data, \"head-to-head")
-      : $c->uri_for_action("/people/view_current_season", [$person->url_key], $query_data, \"head-to-head");
+      ? $c->uri_for_action("/doubles/view_specific_season", [$person1->url_key, $person2->url_key, $season->url_key], $query_data, \"head-to-head")
+      : $c->uri_for_action("/doubles/view_current_season", [$person1->url_key, $person2->url_key], $query_data, \"head-to-head");
     
     # Redirect - no need for a status message
     $c->res->redirect($redirect_uri);
