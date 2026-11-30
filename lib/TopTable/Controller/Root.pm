@@ -54,6 +54,7 @@ sub auto :Private {
   
   Log::Log4perl::MDC->put("os", $os);
   Log::Log4perl::MDC->put("browser", $browser);
+  Log::Log4perl::MDC->put("referer", $c->req->referer || "Direct");
   
   # Stash the correct timezone
   # Only do timezone stuff if we're not processing a js file

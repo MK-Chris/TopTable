@@ -591,6 +591,11 @@ sub view_finalise :Private {
   my $enc_event_name = $c->stash->{enc_event_name};
   my $delete_screen = $c->stash->{delete_screen};
   
+  if ( !unless defined($event_season) )
+    $c->detach(qw(TopTable::Controller::Root default));
+    return;
+  }
+  
   # Set up the title links if we need them
   my @title_links = ();
   

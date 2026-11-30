@@ -99,8 +99,19 @@ sub find_pair {
   my $schema = $class->result_source->schema;
   $person1 = $schema->resultset("Person")->find_id_or_url_key($person1) unless ref($person1);
   $person2 = $schema->resultset("Person")->find_id_or_url_key($person2) unless ref($person2);
-  $season = $schema->resultset("Season")->find_id_or_url_key($season) if defined($season) and !ref($season);
-  $team = $schema->resultset("Team")->find_id_or_url_key($team) if defined($team) and !ref($team);
+  
+  # Return undef if either person was not found in the database
+  return undef unless defined($person1) and defined($person2);
+  
+  if ( defined($season) and !ref($season) ) {
+    $season = $schema->resultset("Season")->find_id_or_url_key($season);
+    return undef unless defined($season);
+  }
+
+  if ( defined($team) and !ref($team) ) {
+    $team = $schema->resultset("Team")->find_id_or_url_key($team);
+    return undef unless defined($team);
+  }
   
   my @where = ({
     person1 => $person1->id,
