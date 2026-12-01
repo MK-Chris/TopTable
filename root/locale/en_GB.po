@@ -6934,7 +6934,7 @@ msgid "page.error.forbidden.heading"
 msgstr "Forbidden"
 
 msgid "page.error.forbidden.message"
-msgstr "You are forbidden from accessing this website.  Please contact the site administrator if you feel this to be an error."
+msgstr "You are forbidden from accessing this page.  Please contact the site administrator if you feel this to be an error."
 
 msgid "page.error.not-found.heading"
 msgstr "Page not found"
