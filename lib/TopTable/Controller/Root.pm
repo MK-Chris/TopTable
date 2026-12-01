@@ -10,6 +10,7 @@ use List::Util qw( min max );
 use Time::HiRes qw( gettimeofday tv_interval );
 use HTML::Entities;
 use Log::Log4perl::MDC;
+use Scalar::Util qw(blessed);
 
 BEGIN { extends 'Catalyst::Controller' }
 
@@ -39,7 +40,7 @@ sub auto :Private {
   my ( $self, $c ) = @_;
   
   # Store the URI for logging
-  Log::Log4perl::MDC->put("uri", $c->req->method . " " . $c->req->uri);
+  Log::Log4perl::MDC->put("uri", sprintf("%s %s", $c->req->method, $c->req->uri));
   Log::Log4perl::MDC->put("ip", $c->req->address);
   
   if ( defined( $c->user ) ) {
@@ -48,12 +49,38 @@ sub auto :Private {
     Log::Log4perl::MDC->put("user", "(Guest)");
   }
   
-  my $user_agent = $c->req->browser_detect;
-  my $os = $user_agent->os_string;
-  my $browser = sprintf("%s %s", $user_agent->browser_string, $user_agent->browser_version);
+  my $user_agent = $c->req->browser_detect // "No user agent sent";
   
-  Log::Log4perl::MDC->put("os", $os);
-  Log::Log4perl::MDC->put("browser", $browser);
+  if ( defined($user_agent) && blessed($user_agent) ) {
+    my ( $os, $browser ) = ( "", "" );
+    $os = $user_agent->os_string if defined($user_agent->os_string) and $user_agent->os_string ne "";
+    
+    if ( defined($user_agent->os_version) and $user_agent->os_version ne "" ) {
+      $os = $os ? sprintf("%s %s", $os, $user_agent->os_version) : $user_agent->os_version;
+    }
+    
+    $browser = $user_agent->browser_string if defined($user_agent->browser_string) and $user_agent->browser_string ne "";
+    
+    if ( defined($user_agent->browser_version) and $user_agent->browser_version ne "" ) {
+      $browser = $browser ? sprintf("%s %s", $browser, $user_agent->browser_version) : $user_agent->browser_version;
+    }
+    
+    # Build OS / browser string for logging if they're there
+    if ( $os and $browser ) {
+      $user_agent = sprintf("%s / %s", $os, $browser);
+    } elsif ( $os ) {
+      $user_agent = $os;
+    } elsif ( $browser ) {
+      $user_agent = $browser;
+    } else {
+      $user_agent = $user_agent->as_string;
+    }
+    
+    Log::Log4perl::MDC->put("user_agent", $user_agent);
+  } else {
+    Log::Log4perl::MDC->put("user_agent", $user_agent || "No user agent sent");
+  }
+  
   Log::Log4perl::MDC->put("referer", $c->req->referer || "Direct");
   
   # Stash the correct timezone
@@ -583,7 +610,7 @@ sub end :ActionClass("RenderView") {
     my $session_data = {};
     my ( $invalid_logins, $invalid_login_date );
     if ( exists( $c->stash->{invalid_login_attempt} ) ) {
-      $session_data->{invalid_logins} = $session->invalid_logins + 1;
+      $session_data->{invalid_logins} = ( defined($session) ? $session->invalid_logins : 0 ) + 1;
       $session_data->{last_invalid_login} = sprintf("%s %s", $last_active_datetime->ymd, $last_active_datetime->hms);
     } elsif ( exists( $c->stash->{successful_login} ) ) {
       $session_data->{invalid_logins} = 0;
@@ -637,7 +664,6 @@ sub end :ActionClass("RenderView") {
     # Error handling
     if ( scalar @{$c->error} ) {
       # Errors, make sure we print a prettier page
-
       # Set up the template to use
       $c->stash({
         template => "html/error/500.ttkt",

@@ -1059,6 +1059,7 @@ use Data::ICal::Entry::Event;
 use DateTime;
 use DateTime::Format::ICal;
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 # Enable automatic date handling
 __PACKAGE__->add_columns(

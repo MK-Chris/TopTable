@@ -421,6 +421,7 @@ __PACKAGE__->belongs_to(
 # DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:von89kVsRSbStDgfrI8W0w
 
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 =head2 person_season
 
@@ -507,7 +508,7 @@ sub update_person {
   if ( $action eq "add" ) {
     if ( defined($person) ) {
       # Lookup the person if we need to
-      $person = $schema->resultset("Person")->find_id_or_url_key($person) unless $person->isa("TopTable::Schema::Result::Person");
+      $person = $schema->resultset("Person")->find_id_or_url_key($person) unless blessed($person) && $person->isa("TopTable::Schema::Result::Person");
       
       if ( !defined($person) ) {
         push(@{$response->{error}}, $lang->maketext("matches.add-player.error.person-invalid"));
