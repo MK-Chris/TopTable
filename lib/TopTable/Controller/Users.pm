@@ -1167,6 +1167,14 @@ Process the login request.
 
 sub do_login :Path("authenticate") {
   my ( $self, $c ) = @_;
+  
+  # Reject direct POSTs from cookieless bots that never loaded a page first
+  unless ( $c->req->method eq "POST" && defined($c->req->cookie("toptable_session")) ) {
+    $c->res->status(403);
+    $c->detach(qw(TopTable::Controller::Root forbidden));
+    return;
+  }
+  
   my $username = $c->req->params->{username} || undef;
   my $password = $c->req->params->{password} || undef;
   my $redirect_uri = $c->req->params->{redirect_uri} || undef;
