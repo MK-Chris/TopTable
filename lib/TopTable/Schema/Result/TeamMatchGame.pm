@@ -643,6 +643,7 @@ __PACKAGE__->belongs_to(
 # DO NOT MODIFY THIS OR ANYTHING ABOVE! md5sum:C8gu8phO0LfOk2VFTpMaJA
 
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 =head2 started
 
@@ -3237,7 +3238,7 @@ sub update_doubles_pair {
     # Check if we are adding or removing - if $player_ids is undefined, we'll remove
     if ( $action eq "add" ) {
       # Add - first check the players are valid people
-      if ( defined($player1) ) {
+      if ( defined($player1) && blessed($player1) ) {
         $player1 = $schema->resultset("Person")->find_id_or_url_key($player1) unless $player1->isa("TopTable::Schema::Result::Person");
         push(@{$response->{error}}, $lang->maketext("matches.game.update-doubles.error.$location-player1-invalid")) unless defined($player1);
       } else {
@@ -3245,7 +3246,7 @@ sub update_doubles_pair {
         push(@{$response->{error}}, $lang->maketext("matches.game.update-doubles.error.$location-player1-blank"));
       }
       
-      if ( defined($player2) ) {
+      if ( defined($player2) && blessed($player2) ) {
         $player2 = $schema->resultset("Person")->find_id_or_url_key($player2) unless $player2->isa("TopTable::Schema::Result::Person");
         push(@{$response->{error}}, $lang->maketext("matches.game.update-doubles.error.$location-player2-invalid")) unless defined($player2);
       } else {

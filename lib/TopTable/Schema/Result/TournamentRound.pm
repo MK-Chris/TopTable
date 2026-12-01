@@ -443,6 +443,7 @@ __PACKAGE__->belongs_to(
 use HTML::Entities;
 use List::MoreUtils qw( duplicates );
 use Set::Object;
+use Scalar::Util qw(blessed);
 
 # Enable automatic date handling
 __PACKAGE__->add_columns(
@@ -2430,7 +2431,7 @@ sub create_matches {
             $object_name = "display_name";
           }
           
-          $competitor = $schema->resultset($comp_class)->find($competitor) unless $competitor->isa("TopTable::Schema::Result::$comp_class");
+          $competitor = $schema->resultset($comp_class)->find($competitor) unless blessed($competitor) && $competitor->isa("TopTable::Schema::Result::$comp_class");
           $logger->("debug", sprintf("loction: %s, competitor: %s, name: %s", $home_away, $competitor, defined($competitor) ? $competitor->object_name : "not found"));
           
           if ( defined($competitor) ) {
@@ -2488,7 +2489,7 @@ sub create_matches {
       
       if ( defined($venue) ) {
         # Venue passed in, so we will override
-        $venue = $schema->resultset("Venue")->find($venue) unless $venue->isa("TopTable::Schema::Result::Venue");
+        $venue = $schema->resultset("Venue")->find($venue) unless blessed($venue) && $venue->isa("TopTable::Schema::Result::Venue");
         
         if ( defined($venue) ) {
           if ( $venue->active ) {
@@ -2519,7 +2520,7 @@ sub create_matches {
         # Group round, take the submitted date for this round of matches
         if ( defined($day) ) {
           # Day passed in, so we will override the home team's night
-          $day = $schema->resultset("LookupWeekday")->find($day) unless $day->isa("TopTable::Schema::Result::LookupWeekday");
+          $day = $schema->resultset("LookupWeekday")->find($day) unless blessed($day) && $day->isa("TopTable::Schema::Result::LookupWeekday");
           
           if ( defined($day) ) {
             # Set the date to be a DateTime object based on the day selected

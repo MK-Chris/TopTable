@@ -591,7 +591,7 @@ sub view_finalise :Private {
   my $enc_event_name = $c->stash->{enc_event_name};
   my $delete_screen = $c->stash->{delete_screen};
   
-  if ( defined($event_season) ) {
+  if ( !defined($event_season) ) {
     $c->detach(qw(TopTable::Controller::Root default));
     return;
   }

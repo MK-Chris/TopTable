@@ -5,6 +5,7 @@ use warnings;
 use base qw( TopTable::Schema::ResultSet );
 use DateTime;
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 =head2 all_teams_by_club_by_team_name
 
@@ -550,7 +551,7 @@ sub create_or_edit {
     # Editing fatal checks
     if ( defined($team) ) {
       # Look up the team if it's not a valid team object already
-      $team = $class->find($team) unless $team->isa("TopTable::Schema::Result::Team");
+      $team = $class->find($team) unless blessed($team) && $team->isa("TopTable::Schema::Result::Team");
       
       unless ( defined($team) ) {
         push(@{$response->{error}}, $lang->maketext("teams.form.error.team-invalid"));
@@ -576,14 +577,14 @@ sub create_or_edit {
     # Club and division checks - these are simpler than the ones we do when editing, so they need to be separate to the edit checks
     
     if ( defined($club) ) {
-      $club = $schema->resultset("Club")->find_id_or_url_key($club) unless $club->isa("TopTable::Schema::Result::Club");
+      $club = $schema->resultset("Club")->find_id_or_url_key($club) unless blessed($club) && $club->isa("TopTable::Schema::Result::Club");
       $club_error = $lang->maketext("teams.form.error.club-invalid") unless defined($club);
     } else {
       $club_error = $lang->maketext("teams.form.error.club-blank");
     }
     
     if ( defined($division) ) {
-      $division = $schema->resultset("Division")->find_id_or_url_key($division) unless $division->isa("TopTable::Schema::Result::Division");
+      $division = $schema->resultset("Division")->find_id_or_url_key($division) unless blessed($division) && $division->isa("TopTable::Schema::Result::Division");
       
       if ( defined($division) ) {
         # Division is valid, but we need to make sure it's being used in this season
@@ -599,7 +600,7 @@ sub create_or_edit {
     
     # Venue can be blank, in which case we use the club's default venue, or it can be a valid venue ID / URL key
     if ( defined($venue) ) {
-      $venue = $schema->resultset("Venue")->find_id_or_url_key($venue) unless $venue->isa("TopTable::Schema::Result::Venue");
+      $venue = $schema->resultset("Venue")->find_id_or_url_key($venue) unless blessed($venue) && $venue->isa("TopTable::Schema::Result::Venue");
       
       if ( defined($venue) ) {
         # Venue is valid, but we need to make sure it's active
@@ -627,7 +628,7 @@ sub create_or_edit {
     # in which case the value won't come through and will be undef
     if ( defined($club) ) {
       # Check the specified club is either a valid ID / URL key or a club object already (this will undef $club if it's not a valid ID)
-      $club = $schema->resultset("Club")->find_id_or_url_key($club) unless $club->isa("TopTable::Schema::Result::Club");
+      $club = $schema->resultset("Club")->find_id_or_url_key($club) unless blessed($club) && $club->isa("TopTable::Schema::Result::Club");
       
       if ( !defined($club) ) {
         $club_error = $lang->maketext("teams.form.error.club-invalid");
@@ -679,7 +680,7 @@ sub create_or_edit {
       # Not mid-seasons, so the venue can be specified / changed - in this case, if the venue is specified, we check and set it,
       # if not, we need to remove it so the club's default venue is used.
       if ( defined($venue) ) {
-        $venue = $schema->resultset("Venue")->find_id_or_url_key($venue) unless $venue->isa("TopTable::Schema::Result::Venue");
+        $venue = $schema->resultset("Venue")->find_id_or_url_key($venue) unless blessed($venue) && $venue->isa("TopTable::Schema::Result::Venue");
         
         if ( defined($venue) ) {
           # Venue is valid, but we need to make sure it's active
@@ -752,7 +753,7 @@ sub create_or_edit {
   
   # Lookup the captain and check it if an ID was specified
   if ( defined($captain) ) {
-    $captain = $schema->resultset("Person")->find_id_or_url_key($captain) unless $captain->isa("TopTable::Schema::Result::Person");
+    $captain = $schema->resultset("Person")->find_id_or_url_key($captain) unless blessed($captain) && $captain->isa("TopTable::Schema::Result::Person");
     push(@{$response->{error}}, $lang->maketext("teams.form.error.captain-invalid")) unless defined($captain);
   }
   
@@ -784,7 +785,7 @@ sub create_or_edit {
   
   # Check home night
   if ( defined($home_night) ) {
-    $home_night = $schema->resultset("LookupWeekday")->find($home_night) unless $home_night->isa("TopTable::Schema::Result::LookupWeekday");
+    $home_night = $schema->resultset("LookupWeekday")->find($home_night) unless blessed($home_night) && $home_night->isa("TopTable::Schema::Result::LookupWeekday");
     push(@{$response->{error}}, $lang->maketext("teams.form.error.home-night-invalid")) unless defined($home_night);
   } else {
     # Home night not specified
@@ -819,7 +820,7 @@ sub create_or_edit {
     my $player = $players->[$i];
     
     # Turn it into a DB object if it's not already
-    $player = $schema->resultset("Person")->find_id_or_url_key($player) unless $player->isa("TopTable::Schema::Result::Person");
+    $player = $schema->resultset("Person")->find_id_or_url_key($player) unless blessed($player) && $player->isa("TopTable::Schema::Result::Person");
     
     # Set the player back into the array
     $players->[$i] = $player;

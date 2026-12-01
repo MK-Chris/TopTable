@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use base qw( TopTable::Schema::ResultSet );
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 =head2 all_templates
 
@@ -143,7 +144,7 @@ sub create_or_edit {
     push(@{$response->{error}}, $lang->maketext("admin.form.invalid-action", $action));
   } elsif ( $action eq "edit" ) {
     if ( defined($tt_template) ) {
-      if ( !$tt_template->isa("TopTable::Schema::Result::TemplateLeagueTableRanking") ) {
+      if ( !blessed($tt_template) || !$tt_template->isa("TopTable::Schema::Result::TemplateLeagueTableRanking") ) {
         # This may not be an error, we may just need to find from an ID or URL key
         $tt_template = $class->find_id_or_url_key($tt_template);
         

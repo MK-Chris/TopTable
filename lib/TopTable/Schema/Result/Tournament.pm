@@ -484,6 +484,7 @@ __PACKAGE__->has_many(
 use HTML::Entities;
 use POSIX;
 use Math::Complex;
+use Scalar::Util qw(blessed);
 
 =head2 can_add_round
 
@@ -590,7 +591,7 @@ sub create_or_edit_round {
     # If it's a group round, we need a ranking template
     # Check the template
     if ( defined($rank_template) ) {
-      $rank_template = $schema->resultset("TemplateLeagueTableRanking")->find($rank_template) unless $rank_template->isa("TopTable::Schema::Result::TemplateLeagueTableRanking");
+      $rank_template = $schema->resultset("TemplateLeagueTableRanking")->find($rank_template) unless blessed($rank_template) && $rank_template->isa("TopTable::Schema::Result::TemplateLeagueTableRanking");
       push(@{$response->{error}}, $lang->maketext("tournaments.form.error.group-round-invalid-rank-template")) unless defined($rank_template);
     } else {
       # No rank template
@@ -605,7 +606,7 @@ sub create_or_edit_round {
   
   # Check the template
   if ( defined($match_template) ) {
-    $match_template = $schema->resultset($tpl_class)->find($match_template) unless $match_template->isa("TopTable::Schema::Result::$tpl_class");
+    $match_template = $schema->resultset($tpl_class)->find($match_template) unless blessed($match_template) && $match_template->isa("TopTable::Schema::Result::$tpl_class");
     push(@{$response->{error}}, $lang->maketext("events.form.error.round.match-template-invalid")) unless defined($match_template);
   }
   
@@ -632,7 +633,7 @@ sub create_or_edit_round {
         push(@{$response->{error}}, $lang->maketext("tournaments.form.error.date-invalid"));
         $date_error = 1;
       };
-    } elsif ( !$date->isa("DateTime") ) {
+    } elsif ( !blessed($date) || !$date->isa("DateTime") ) {
       # Not a hashref, not a DateTime
       push(@{$response->{error}}, $lang->maketext("tournaments.form.error.date-invalid"));
       $date_error = 1;
@@ -654,7 +655,7 @@ sub create_or_edit_round {
   # Check the venue if it was sent
   if ( defined($venue) ) {
     # Venue has been passed, make sure it's valid
-    if ( !$venue->isa("TopTable::Schema::Result::Venue") ) {
+    if ( !blessed($venue) || !$venue->isa("TopTable::Schema::Result::Venue") ) {
       # Venue hasn't been passed in as an object, try and lookup as an ID / URL key
       $venue = $schema->resultset("Venue")->find_id_or_url_key($venue);
       push(@{$response->{error}}, $lang->maketext("tournaments.form.error.venue-invalid")) unless defined($venue);

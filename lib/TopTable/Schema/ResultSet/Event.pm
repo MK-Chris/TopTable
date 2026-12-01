@@ -6,6 +6,7 @@ use base qw( TopTable::Schema::ResultSet );
 use Regexp::Common qw( URI );
 use Try::Tiny;
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 =head2 all_events_by_name
 
@@ -197,7 +198,7 @@ sub create_or_edit {
     return $response;
   } elsif ( $action eq "edit" ) {
     # Check the event passed is valid
-    unless ( defined($event) and $event->isa("TopTable::Schema::Result::Event") ) {
+    unless ( defined($event) && blessed($event) && $event->isa("TopTable::Schema::Result::Event") ) {
       push(@{$response->{error}}, $lang->maketext("event.form.error.event-invalid"));
       
       # Another fatal error
@@ -249,7 +250,7 @@ sub create_or_edit {
   $event_type = $event->event_type if $action eq "edit";
   if ( defined($event_type) ) {
     # We have an event type passed, make sure it's either a valid event type object, or an ID we can look up
-    $event_type = $schema->resultset("LookupEventType")->find($event_type) unless $event_type->isa("TopTable::Schema::Result::LookupEventType");
+    $event_type = $schema->resultset("LookupEventType")->find($event_type) unless blessed($event_type) && $event_type->isa("TopTable::Schema::Result::LookupEventType");
     
     if ( defined($event_type) ) {
       # Valid event type, check if it's a tournament
@@ -262,7 +263,7 @@ sub create_or_edit {
         $tournament_type = $event->tournament_entry_type if $action eq "edit";
         
         if ( defined($tournament_type) ) {
-          $tournament_type = $schema->resultset("LookupTournamentType")->find($tournament_type) unless $tournament_type->isa("TopTable::Schema::Result::LookupTournamentType");
+          $tournament_type = $schema->resultset("LookupTournamentType")->find($tournament_type) unless blessed($tournament_type) && $tournament_type->isa("TopTable::Schema::Result::LookupTournamentType");
           
           if ( defined($tournament_type) ) {
             if ( $tournament_type->id eq "team" ) {
@@ -307,8 +308,8 @@ sub create_or_edit {
     if ( $tournament_type->id eq "team" ) {
       # Templates have to be team
       if ( defined($default_team_match_template) ) {
-        $default_team_match_template = $schema->resultset("TemplateMatchTeam")->find_id_or_url_key($default_team_match_template) unless $default_team_match_template->isa("TopTable::Schema::Result::TemplateMatchTeam");
-        push(@{$response->{error}}, $lang->maketext("events.form.error.def-match-template-invalid")) unless $default_team_match_template->isa("TopTable::Schema::Result::TemplateMatchTeam");
+        $default_team_match_template = $schema->resultset("TemplateMatchTeam")->find_id_or_url_key($default_team_match_template) unless blessed($default_team_match_template) && $default_team_match_template->isa("TopTable::Schema::Result::TemplateMatchTeam");
+        push(@{$response->{error}}, $lang->maketext("events.form.error.def-match-template-invalid")) unless blessed($default_team_match_template) && $default_team_match_template->isa("TopTable::Schema::Result::TemplateMatchTeam");
       } else {
         push(@{$response->{error}}, $lang->maketext("events.form.error.def-match-template-blank"));
       }
@@ -365,8 +366,8 @@ sub create_or_edit {
     } else {
       # Templates have to be individual for any tournament entry type other than team (singles or doubles)
       if ( defined($default_individual_match_template) ) {
-        $default_individual_match_template = $schema->resultset("TemplateMatchIndividual")->find_id_or_url_key($default_individual_match_template) unless $default_individual_match_template->isa("TopTable::Schema::Result::TemplateMatchIndividual");
-        push(@{$response->{error}}, $lang->maketext("events.form.error.def-match-template-invalid")) unless $default_individual_match_template->isa("TopTable::Schema::Result::TemplateMatchIndividual");
+        $default_individual_match_template = $schema->resultset("TemplateMatchIndividual")->find_id_or_url_key($default_individual_match_template) unless blessed($default_individual_match_template) && $default_individual_match_template->isa("TopTable::Schema::Result::TemplateMatchIndividual");
+        push(@{$response->{error}}, $lang->maketext("events.form.error.def-match-template-invalid")) unless blessed($default_individual_match_template) && $default_individual_match_template->isa("TopTable::Schema::Result::TemplateMatchIndividual");
       } else {
         push(@{$response->{error}}, $lang->maketext("events.form.error.def-match-template-blank"));
       }
@@ -382,7 +383,7 @@ sub create_or_edit {
   # Check the venue is valid passed and valid
   if ( defined($venue) ) {
     # Venue has been passed, make sure it's valid
-    if ( !$venue->isa("TopTable::Schema::Result::Venue") ) {
+    if ( !blessed($venue) || !$venue->isa("TopTable::Schema::Result::Venue") ) {
       # Venue hasn't been passed in as an object, try and lookup as an ID / URL key
       $venue = $schema->resultset("Venue")->find_id_or_url_key($venue);
       push(@{$response->{error}}, $lang->maketext("events.form.error.venue-invalid")) unless defined($venue);
@@ -400,7 +401,7 @@ sub create_or_edit {
   
   # Validate the organiser if it's been passed in - it's not required, so don't error if it hasn't
   if ( defined($organiser) ) {
-    if ( !$organiser->isa("TopTable::Schema::Result::Person") ) {
+    if ( !blessed($organiser) || !$organiser->isa("TopTable::Schema::Result::Person") ) {
       # Not passed in as an object, check if it's a valid ID / URL key
       $organiser = $schema->resultset("Person")->find_id_or_url_key($organiser);
       push(@{$response->{error}}, $lang->maketext("events.form.error.organiser-invalid")) unless defined($organiser);
@@ -456,7 +457,7 @@ sub create_or_edit {
             $date_errors{$date_fld} = $lang->maketext("events.form.error.$date_fld-invalid");
             $date_valid = 0;
           };
-        } elsif ( !$date->isa("DateTime") ) {
+        } elsif ( !blessed($date) || !$date->isa("DateTime") ) {
           # Not a hashref, not a DateTime
           $date_errors{$date_fld} = $lang->maketext("events.form.error.$date_fld-invalid");
           $date_valid = 0;
@@ -580,7 +581,7 @@ sub create_or_edit {
     if ( $round_group ) {
       if ( defined($round_group_rank_template) ) {
         # Check we have a valid table rank template
-        $round_group_rank_template = $schema->resultset("TemplateLeagueTableRanking")->find($round_group_rank_template) unless $round_group_rank_template->isa("TopTable::Schema::Result::TemplateLeagueTableRanking");
+        $round_group_rank_template = $schema->resultset("TemplateLeagueTableRanking")->find($round_group_rank_template) unless blessed($round_group_rank_template) && $round_group_rank_template->isa("TopTable::Schema::Result::TemplateLeagueTableRanking");
         push(@{$response->{error}}, $lang->maketext("events.tournaments.rounds.form.error.table-ranking-template-invalid")) unless defined($round_group_rank_template);
       } else {
         # Error, we need a table rank template in a group round
@@ -598,7 +599,7 @@ sub create_or_edit {
       # Check the round team match template and undef the individual one
       if ( defined($round_team_match_template) ) {
         # Lookup the first round team match template if it's provided (and not already a template object)
-        $round_team_match_template = $schema->resultset("TemplateMatchTeam")->find($round_team_match_template) unless $round_team_match_template->isa("TopTable::Schema::Result::TemplateMatchTeam");
+        $round_team_match_template = $schema->resultset("TemplateMatchTeam")->find($round_team_match_template) unless blessed($round_team_match_template) && $round_team_match_template->isa("TopTable::Schema::Result::TemplateMatchTeam");
         push(@{$response->{error}}, $lang->maketext("events.tournaments.rounds.form.error.match-template-invalid")) unless defined($round_team_match_template);
         
         # Ensure the individual match template is undef
@@ -608,7 +609,7 @@ sub create_or_edit {
       # Any other entry type, we check the round individual match template and undef the team one
       if ( defined($round_individual_match_template) ) {
         # Lookup the first round team match template if it's provided (and not already a template object)
-        $round_individual_match_template = $schema->resultset("TemplateMatchIndividual")->find($round_individual_match_template) unless $round_individual_match_template->isa("TopTable::Schema::Result::TemplateMatchIndividual");
+        $round_individual_match_template = $schema->resultset("TemplateMatchIndividual")->find($round_individual_match_template) unless blessed($round_individual_match_template) && $round_individual_match_template->isa("TopTable::Schema::Result::TemplateMatchIndividual");
         push(@{$response->{error}}, $lang->maketext("events.tournaments.rounds.form.error.match-template-invalid")) unless defined($round_individual_match_template);
         
         # Ensure the individual match template is undef
@@ -621,7 +622,7 @@ sub create_or_edit {
     
     # Check the round venue if supplied
     if ( defined($round_venue) ) {
-      $round_venue = $schema->resultset("Venue")->find_id_or_url_key($round_venue) unless $round_venue->isa("TopTable::Schema::Result::Venue");
+      $round_venue = $schema->resultset("Venue")->find_id_or_url_key($round_venue) unless blessed($round_venue) && $round_venue->isa("TopTable::Schema::Result::Venue");
       
       if ( defined($round_venue) ) {
         # Venue is valid, but need to check it's active

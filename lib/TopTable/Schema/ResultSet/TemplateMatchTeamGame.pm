@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use base qw( TopTable::Schema::ResultSet );
 use HTML::Entities;
+use Scalar::Util qw(blessed);
 
 =head2 individual_game_templates
 
@@ -121,7 +122,7 @@ sub create_or_edit {
     
     # Now we've set our variables up, do some error checking
     if ( defined($ind_match_tpl) ) {
-      if ( !$ind_match_tpl->isa("TopTable::Schema::Result::TemplateMatchIndividual") ) {
+      if ( !blessed($ind_match_tpl) || !$ind_match_tpl->isa("TopTable::Schema::Result::TemplateMatchIndividual") ) {
           # Not passed as an object, try and look it up
           $ind_match_tpl = $schema->resultset("TemplateMatchIndividual")->find_id_or_url_key($ind_match_tpl);
           push(@{$response->{error}}, $lang->maketext("templates.team-match.games.error.ind-template-invalid", $game_num)) unless defined($ind_match_tpl);
