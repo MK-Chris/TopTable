@@ -161,7 +161,7 @@ IF search_results.size;
         
         IF search_all;
           # If we're searching everything, the result is from the view, not the specific table we want
-          SET team = c.model("DB::team").find( result.id, {prefetch = club});
+          SET team = c.model("DB::team").find(result.id, {prefetch = "club"});
           
           # Get directly from clubs table
           club = team.club.full_name | html_entity;

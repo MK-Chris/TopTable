@@ -50,7 +50,7 @@ sub base :Chained("/") PathPart("doubles") CaptureArgs(2) {
   my ( $self, $c, @ids ) = @_;
   my $pairs = $c->model("DB::DoublesPair")->find_pair({people => \@ids});
   
-  if ( $pairs->count ) {
+  if ( defined($pairs) && $pairs->count ) {
     # Encode our names and stash them
     my $pair = $pairs->first;
     
