@@ -295,7 +295,7 @@ sub view_specific_season :Chained("view") :PathPart("seasons") :Args(1) {
     # Invalid season - the message says we are attempting to find the current season, which
     # is correct, as the redirect is to the same page, but with no season ID specified, which
     # should try and match the current season (or if there is no current season the latest season).
-    $c->response->redirect($c->uri_for_action("/league-averages/averages", [$division->url_key, $averages_type],
+    $c->response->redirect($c->uri_for_action("/league-averages/view_current_season", [$averages_type, $division->url_key],
                                 {mid => $c->set_status_msg({error => $c->maketext("seasons.invalid-find-current", $season_id_or_url_key)})}));
     $c->detach;
     return;
