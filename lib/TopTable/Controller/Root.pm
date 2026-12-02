@@ -67,13 +67,13 @@ sub auto :Private {
     
     # Build OS / browser string for logging if they're there
     if ( $os and $browser ) {
-      $user_agent = sprintf("%s / %s", $os, $browser);
+      $user_agent = sprintf("%s / %s (%s)", $os, $browser, $user_agent->user_agent);
     } elsif ( $os ) {
-      $user_agent = $os;
+      $user_agent = sprintf("%s (%s)", $os, $user_agent->user_agent);
     } elsif ( $browser ) {
-      $user_agent = $browser;
+      $user_agent = sprintf("%s (%s)", $browser, $user_agent->user_agent);
     } else {
-      $user_agent = $user_agent->as_string;
+      $user_agent = $user_agent->user_agent;
     }
     
     Log::Log4perl::MDC->put("user_agent", $user_agent);
